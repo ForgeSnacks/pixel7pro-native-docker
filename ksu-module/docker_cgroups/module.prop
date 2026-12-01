@@ -1,6 +1,6 @@
 id=docker_cgroups
 name=Docker Cgroups & Network Prep
-version=v1.2
-versionCode=2
+version=v1.3
+versionCode=3
 author=ForgeSnacks
 description=Mountet Cgroups unter /sys/fs/cgroup und aktiviert IP-Forwarding fuer natives Docker auf gs201

@@ -41,9 +41,8 @@ chmod 600 /dev/ssh_keys/authorized_keys
 mkdir -p "$DOCKER_BASE/run" "$DOCKER_BASE/data"
 rm -f "$DOCKER_BASE/run/docker.pid" "$DOCKER_BASE/run/exec/containerd/containerd.pid" 2>/dev/null
 
-PATH="$DOCKER_BASE/bin:/sbin:/system/bin" \
-SSL_CERT_DIR=/system/etc/security/cacerts \
-    "$DOCKER_BASE/bin/dockerd" --config-file="$DOCKER_BASE/etc/daemon.json" >"$DOCKER_BASE/dockerd.log" 2>&1 &
+unshare -m sh /data/adb/modules/docker_cgroups/docker-chroot.sh \
+    >"$DOCKER_BASE/dockerd.log" 2>&1 &
 
 # 7. Wait for Docker socket & set permissions
 for i in $(seq 1 20); do
