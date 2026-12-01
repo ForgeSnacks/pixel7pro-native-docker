@@ -39,9 +39,6 @@ done
 iw wlan0 set power_save off 2>/dev/null
 am startservice -n com.termux/com.termux.app.TermuxService 2>/dev/null
 
-# 6. Start Termux SSH server (sshd) with Android aid_inet (3003) group
-TERMUX_DIR="/data/data/com.termux"
-if [ -d "$TERMUX_DIR" ]; then
-    TERMUX_UID=$(stat -c %u "$TERMUX_DIR")
-    su -g 3003 "$TERMUX_UID" -c "export PREFIX=$TERMUX_DIR/files/usr; export HOME=$TERMUX_DIR/files/home; export LD_LIBRARY_PATH=\$PREFIX/lib; export PATH=\$PREFIX/bin:\$PATH; sshd -E \$HOME/sshd.log"
-fi
+# 6. Launch Termux activity after boot so Android netd grants full network permissions to sshd
+am start -n com.termux/.app.TermuxActivity >/dev/null 2>&1
+
