@@ -37,20 +37,14 @@ cp -f "$SSH_BASE/home/.ssh/authorized_keys" /dev/ssh_keys/authorized_keys
 chown 0:0 /dev/ssh_keys/authorized_keys
 chmod 600 /dev/ssh_keys/authorized_keys
 
-# 6. Start standalone Dropbear SSH server on port 8022 (works before screen unlock)
-killall dropbear 2>/dev/null
-LD_LIBRARY_PATH="$DOCKER_BASE/lib" PATH="$DOCKER_BASE/bin:$SSH_BASE/bin:/sbin:/system/bin" \
-    "$SSH_BASE/bin/dropbear" -p 0.0.0.0:8022 -r "$SSH_BASE/etc/dropbear_ed25519_host_key" \
-    -D /dev/ssh_keys -P "$SSH_BASE/dropbear.pid"
-
-# 7. Start Docker daemon immediately from Device-Encrypted storage (/data/adb/docker)
+# 6. Start Docker daemon immediately from Device-Encrypted storage (/data/adb/docker)
 mkdir -p "$DOCKER_BASE/run" "$DOCKER_BASE/data"
 rm -f "$DOCKER_BASE/run/docker.pid" "$DOCKER_BASE/run/exec/containerd/containerd.pid" 2>/dev/null
 
 LD_LIBRARY_PATH="$DOCKER_BASE/lib" PATH="$DOCKER_BASE/bin:/sbin:/system/bin" \
     "$DOCKER_BASE/bin/dockerd" --config-file="$DOCKER_BASE/etc/daemon.json" >"$DOCKER_BASE/dockerd.log" 2>&1 &
 
-# 8. Wait for Docker socket & set permissions
+# 7. Wait for Docker socket & set permissions
 for i in $(seq 1 20); do
     if [ -S "$DOCKER_BASE/run/docker.sock" ]; then
         chmod 755 "$DOCKER_BASE" "$DOCKER_BASE/run"
