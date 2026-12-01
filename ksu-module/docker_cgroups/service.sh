@@ -32,3 +32,9 @@ for i in $(seq 1 15); do
     sleep 1
 done
 
+# Start Termux SSH-Server (sshd) at Termux-User-Kontext
+TERMUX_DIR="/data/data/com.termux"
+if [ -d "$TERMUX_DIR" ]; then
+    TERMUX_UID=$(stat -c %u "$TERMUX_DIR")
+    su - "$TERMUX_UID" -c "export PREFIX=$TERMUX_DIR/files/usr; export HOME=$TERMUX_DIR/files/home; export PATH=\$PREFIX/bin:\$PATH; sshd"
+fi
