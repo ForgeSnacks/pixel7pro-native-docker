@@ -32,9 +32,18 @@ for i in $(seq 1 15); do
     sleep 1
 done
 
-# Start Termux SSH-Server (sshd) at Termux-User-Kontext
+# Start Termux SSH-Server (sshd) at Termux-User-Kontext and network group aid_inet (3003)
+# Start Termux SSH-Server (sshd) mit Netzwerk-Gruppe aid_inet (3003)
 TERMUX_DIR="/data/data/com.termux"
 if [ -d "$TERMUX_DIR" ]; then
     TERMUX_UID=$(stat -c %u "$TERMUX_DIR")
-    su - "$TERMUX_UID" -c "export PREFIX=$TERMUX_DIR/files/usr; export HOME=$TERMUX_DIR/files/home; export PATH=\$PREFIX/bin:\$PATH; sshd"
+    # Androids su unterstuetzt: su <UID> <GID> -c "..." (3003 = aid_inet)
+    su "$TERMUX_UID" 3003 -c "
+        export PREFIX=$TERMUX_DIR/files/usr
+        export HOME=$TERMUX_DIR/files/home
+        export TMPDIR=\$PREFIX/tmp
+        export LD_PRELOAD=\$PREFIX/lib/libtermux-exec.so
+        export PATH=\$PREFIX/bin:\$PATH
+        sshd -E /data/docker/sshd.log
+    "
 fi
