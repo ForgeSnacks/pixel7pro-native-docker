@@ -37,11 +37,12 @@ cp -f "$SSH_BASE/home/.ssh/authorized_keys" /dev/ssh_keys/authorized_keys
 chown 0:0 /dev/ssh_keys/authorized_keys
 chmod 600 /dev/ssh_keys/authorized_keys
 
-# 6. Start Docker daemon immediately from Device-Encrypted storage (/data/adb/docker)
+# 6. Start Docker daemon from Device-Encrypted storage (/data/adb/docker)
 mkdir -p "$DOCKER_BASE/run" "$DOCKER_BASE/data"
 rm -f "$DOCKER_BASE/run/docker.pid" "$DOCKER_BASE/run/exec/containerd/containerd.pid" 2>/dev/null
 
-LD_LIBRARY_PATH="$DOCKER_BASE/lib" PATH="$DOCKER_BASE/bin:/sbin:/system/bin" \
+PATH="$DOCKER_BASE/bin:/sbin:/system/bin" \
+SSL_CERT_DIR=/system/etc/security/cacerts \
     "$DOCKER_BASE/bin/dockerd" --config-file="$DOCKER_BASE/etc/daemon.json" >"$DOCKER_BASE/dockerd.log" 2>&1 &
 
 # 7. Wait for Docker socket & set permissions
