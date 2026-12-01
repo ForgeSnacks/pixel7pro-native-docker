@@ -1,0 +1,4 @@
+[submodule "kernel"]
+	path = kernel
+	url = https://github.com/ForgeSnacks/SULTAN17.git
+	branch = 17.0.0-cp2a
