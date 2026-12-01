@@ -24,8 +24,9 @@ ip rule add from 172.17.0.0/16 lookup main pref 1 2>/dev/null
 
 # 4. Start Docker daemon in the background and expose socket to Termux
 mkdir -p /data/docker
-export PATH=/data/data/com.termux/files/usr/bin:/sbin:/system/bin
-dockerd --iptables=true >/data/docker/dockerd.log 2>&1 &
+TERMUX_BIN="/data/data/com.termux/files/usr/bin"
+TERMUX_LIB="/data/data/com.termux/files/usr/lib"
+LD_LIBRARY_PATH="$TERMUX_LIB" PATH="$TERMUX_BIN:/sbin:/system/bin" "$TERMUX_BIN/dockerd" --iptables=true >/data/docker/dockerd.log 2>&1 &
 
 for i in $(seq 1 15); do
     if [ -S /data/data/com.termux/files/usr/var/run/docker.sock ]; then
@@ -35,10 +36,7 @@ for i in $(seq 1 15); do
     sleep 1
 done
 
-# 5. Disable Wi-Fi power saving & wake Termux service for Android netd network permissions
+# 5. Disable Wi-Fi power saving & launch Termux activity for netd network permissions
 iw wlan0 set power_save off 2>/dev/null
-am startservice -n com.termux/com.termux.app.TermuxService 2>/dev/null
-
-# 6. Launch Termux activity after boot so Android netd grants full network permissions to sshd
 am start -n com.termux/.app.TermuxActivity >/dev/null 2>&1
 
