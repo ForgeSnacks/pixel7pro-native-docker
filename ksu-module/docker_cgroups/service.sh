@@ -20,7 +20,7 @@ done
 # 3. Enable IP forwarding & policy routing for the Docker subnet (172.17.0.0/16)
 sysctl -w net.ipv4.ip_forward=1
 sysctl -w net.bridge.bridge-nf-call-iptables=1 2>/dev/null
-ip rule add from 172.17.0.0/16 lookup main pref 1 2>/dev/null
+ip rule add from 172.16.0.0/12 lookup main pref 1 2>/dev/null
 
 # 4. Start Docker daemon in the background and expose socket to Termux
 mkdir -p /data/docker
