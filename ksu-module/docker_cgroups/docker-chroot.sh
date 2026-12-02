@@ -19,6 +19,7 @@ mkdir -p $R/run $R/mnt $R/etc
 mount -t tmpfs tmpfs $R/etc
 printf 'nameserver 1.1.1.1\nnameserver 9.9.9.9\n' > $R/etc/resolv.conf
 printf '127.0.0.1 localhost\n::1 localhost\n' > $R/etc/hosts
+: > $R/etc/localtime
 mount -t tmpfs tmpfs $R/run
 
 PATH="$DOCKER_BASE/bin:/sbin:/system/bin" SSL_CERT_DIR=/system/etc/security/cacerts \
