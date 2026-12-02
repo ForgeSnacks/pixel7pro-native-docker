@@ -1,4 +1,6 @@
 #!/system/bin/sh
+MODDIR=${0%/*}
+
 # Wait until Android kernel & network stack are ready (Direct Boot / before screen unlock)
 while [ "$(getprop sys.boot_completed)" != "1" ]; do
     sleep 2
@@ -17,15 +19,14 @@ for subsys in cpu cpuacct cpuset devices freezer pids blkio; do
     fi
 done
 
-# 3. Enable IP forwarding & policy routing for all Docker subnets (172.16.0.0/12)
+# 3. Enable IP forwarding
 sysctl -w net.ipv4.ip_forward=1
 sysctl -w net.bridge.bridge-nf-call-iptables=1 2>/dev/null
-ip rule add from 172.16.0.0/12 lookup main pref 1 2>/dev/null
 
-# 4. Open Android firewall for SSH (8022) and Portainer (9000, 9443)
+# 4. Firewall: SSH here, Docker ports + policy routing via ports.conf
 iptables -C INPUT -p tcp --dport 8022 -j ACCEPT 2>/dev/null || iptables -I INPUT -p tcp --dport 8022 -j ACCEPT
-iptables -C INPUT -p tcp --dport 9000 -j ACCEPT 2>/dev/null || iptables -I INPUT -p tcp --dport 9000 -j ACCEPT
-iptables -C INPUT -p tcp --dport 9443 -j ACCEPT 2>/dev/null || iptables -I INPUT -p tcp --dport 9443 -j ACCEPT
+sh "$MODDIR/apply-ports.sh"
+
 iw wlan0 set power_save off 2>/dev/null
 
 # 5. Prepare root-owned tmpfs key directory (/dev/ssh_keys) for Dropbear strict permission checks
@@ -41,7 +42,7 @@ chmod 600 /dev/ssh_keys/authorized_keys
 mkdir -p "$DOCKER_BASE/run" "$DOCKER_BASE/data"
 rm -f "$DOCKER_BASE/run/docker.pid" "$DOCKER_BASE/run/exec/containerd/containerd.pid" 2>/dev/null
 
-unshare -m sh /data/adb/modules/docker_cgroups/docker-chroot.sh \
+unshare -m sh "$MODDIR/docker-chroot.sh" \
     >"$DOCKER_BASE/dockerd.log" 2>&1 &
 
 # 7. Wait for Docker socket & set permissions
